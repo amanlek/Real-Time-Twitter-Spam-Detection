@@ -1,0 +1,169 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Tweet</title>
+    <meta name="keywords" content="Twitter spam detection, machine learning, project" />
+    <meta name="description" content="A project focused on detecting spam in Twitter using advanced machine learning techniques." />
+    <meta name="author" content="iBase Electrosoft" />
+
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.css' %}" />
+    <link href="https://fonts.googleapis.com/css?family=Poppins:400,600,700&display=swap" rel="stylesheet" />
+    <link href="{% static 'css/member.css' %}" rel="stylesheet" />
+    <link href="{% static 'css/responsive.css' %}" rel="stylesheet" />
+
+    <style>
+        body {
+            background-image: url('{% static "images/g3.webp" %}');
+            background-size: cover;
+            background-repeat: no-repeat;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .header_section {
+            width: 100%;
+            background-color: #ffffff;
+            position: fixed; /* Make header fixed */
+            top: 0; /* Align to top */
+            left: 0; /* Align to left */
+            z-index: 1000;
+            padding: 1px 0; /* Add vertical padding */
+            min-height: 80px; /* Set a minimum height */
+        }
+
+        .header_nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header_title {
+            font-size: 36px; /* Adjust font size as needed */
+            color: #212121; /* Header text color */
+            font-weight: bold;
+            text-decoration: solid;
+        }
+
+        .page_name {
+            font-size: 18px; /* Adjust font size as needed */
+            color: #212121; /* Page name text color */
+            margin-left: auto; /* Pushes the page name to the right */
+        }
+
+        .main_nav {
+            display: flex; /* Use flexbox for horizontal layout */
+        }
+
+        .main_nav .top_nav {
+            display: flex; /* Ensure the top_nav uses flexbox */
+            padding: 0; /* Reset padding */
+            margin: 0; /* Reset margin */
+        }
+
+        .main_nav .top_nav ul {
+            display: flex; /* Ensure the ul uses flexbox */
+            list-style: none; /* Remove list styling */
+            margin: 0; /* Reset margin */
+            padding: 0; /* Reset padding */
+        }
+
+        .main_nav .top_nav a{
+            margin: 0 5px; /* Space between items */
+            margin-top: 40px;
+        }
+
+        /* .main_nav .top_nav a {
+            color: #212121;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        } */
+        .top_nav a{
+            box-shadow: 3px 3px 4px black;
+            background-color: rgb(14, 155, 180);
+        }
+        .main_nav .top_nav a:hover {
+            color: beige
+            
+        }
+        
+
+        /* Additional styling for form below */
+        .msg {
+            /* box-shadow: 3px 3px 4px black; */
+            /* border: 1px solid rgba(38, 10, 10, 0.674); */
+            padding-top: 2px;
+            padding-bottom: 2px;
+            padding-left: 30px;
+            text-decoration: solid;
+            /* background-image: url('{% static "images/wood.jpg" %}'); */
+            white-space: nowrap;
+            margin-left: 47%;
+            margin-top: 300px;
+            margin-right: 29px;
+            /* border-radius: 20px; */
+            text-shadow: 2px 2px 4px black;
+            /* padding-top: 340px; Add padding to push content below the fixed header */
+            /* background-color: #1da1f2; */
+            font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            /* display: flex; */
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .clickMsg{
+            margin-left: 65%;
+            border-radius: 10px;
+            border: 2px solid black;
+            background-color: #1da1f2;
+            /* background-color: rgb(33, 173, 33); */
+            align-items: center;
+            padding: 8px;
+            font-size: larger;
+            margin-right: 10px;
+            margin-top: 380px;
+        }
+        .button{
+            justify-content: center;
+            margin-left: 40%;
+            align-items: center;
+            padding: 8px;
+            font-size: larger;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header Section -->
+    <header class="header_section">
+        <div class="nav_container">
+            <div class="header_nav">
+                <div class="header_title">Twitter Spam Detection</div> &nbsp;&nbsp;<br/>
+                <nav class="main_nav">
+                    <ul class="top_nav">
+                        <a href="Dashboard" class="btn-primary btn">Home</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <a href="send_tweet"  class="btn-primary btn" >Send Tweet</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <a href="tweet_results"  class="btn-primary btn">Result</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <a href="index"  class="btn-primary btn">Logout</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+    
+    <div class="content">
+        <br/><br/>
+        <form method="POST">
+            <H2 class="msg">Want  to  check  a  tweet  is  <span style="color: rgb(215, 52, 52);">Spam&#10060</span>  or  <span style="color: rgb(15, 135, 15);">Non-Spam&#x2705</span>?</H2>
+            
+            <a href="send_tweet" class="clickMsg btn-primary">Enter Your Tweet Here</a>
+            <!-- Your form content goes here -->
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,142 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Basic -->
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <!-- Mobile Metas -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <!-- Site Metas -->
+  <meta name="keywords" content="Twitter spam detection, machine learning, project" />
+  <meta name="description" content="A project focused on detecting spam in Twitter using advanced machine learning techniques." />
+  <meta name="author" content="iBase Electrosoft" />
+
+  <title>Login - Twitter Spam Detection</title>
+
+  <!-- Bootstrap core CSS -->
+  <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.css' %}" />
+
+  <!-- Fonts and icons -->
+  <link href="https://fonts.googleapis.com/css?family=Poppins:400,600,700&display=swap" rel="stylesheet" />
+  
+  <!-- Custom styles for this template -->
+  <link href="{% static 'css/about.css' %}" rel="stylesheet" />
+  
+  <!-- Responsive style -->
+  <link href="{% static 'css/responsive.css' %}" rel="stylesheet" />
+  <style>
+    /* Add background image to the entire page */
+    body {
+        background-image: url("{% static 'images/ff.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        height: 100vh;
+        margin: 0;
+    }
+
+    /* Optional: You can also apply background image to the hero area if you want */
+    .hero_area {
+        background-image: url("{% static 'images/r.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        height: 100vh;
+    }
+
+    /* Apply background image to the registration section */
+    .registration_section {
+        background-image: url("{% static 'images/r.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        padding: 50px 0;
+    }
+  </style>
+  
+  
+</head>
+
+<body>
+  <div class="hero_area">
+    <!-- Header section starts -->
+    <header class="header_section">
+      <div class="container">
+        <div class="header_nav">
+          <div class="main_nav">
+            <div class="bottom_nav">
+              <nav class="navbar navbar-expand-lg custom_nav-container">
+                <a class="navbar-brand" href="index.html">
+                  <h1 id="head1">Twitter Spam Detection</h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+                  aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                  <div class="ml-auto d-flex flex-column flex-lg-row align-items-center">
+                    <ul class="navbar-nav">
+                      <li class="nav-item">
+                        <a class="nav-link" href="index">Home</a>
+                      </li>
+                      <li class="nav-item active">
+                        <a class="nav-link" href="about">About us</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link" href="member">Members</a>
+                      </li>
+                      <li class="nav-item active">
+                        <a class="nav-link" href="registration">Register</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link" href="login">Login</a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Header section ends -->
+
+  
+    <!-- Login section -->
+    <section class="login_section layout_padding">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6 mx-auto">
+            <h2><b>Login</b></h2>
+            <p>Please log in.</p>
+            <form method="POST" action="dologin"> <!-- Add method and action for form submission -->
+              {% csrf_token %} <!-- Add CSRF token for security in Django -->
+              <div class="form-group">
+              <div class="form-group">
+                <label for="email"><b>Email:</b></label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+              </div>
+              <div class="form-group">
+                <label for="password"><b>Password:</b></label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End Login section -->
+    <!-- End About section -->
+  </div>
+
+  <!-- JS Files -->
+  <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/script.js' %}"></script>
+
+</body>
+
+</html>

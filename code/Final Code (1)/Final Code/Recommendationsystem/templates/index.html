@@ -1,0 +1,102 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Basic -->
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <!-- Mobile Metas -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <!-- Site Metas -->
+  <meta name="keywords" content="Twitter spam detection, machine learning, project" />
+  <meta name="description" content="A project focused on detecting spam in Twitter using advanced machine learning techniques." />
+  <meta name="author" content="iBase Electrosoft" />
+
+  <title>Twitter Spam Detection</title>
+
+  <!-- ✅ Correct Django Static File Linking -->
+  <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/d1.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}" />
+  <link href="https://fonts.googleapis.com/css?family=Poppins:400,600,700&display=swap" rel="stylesheet" />
+</head>
+
+
+<body>
+  <div class="hero_area">
+    <!-- Header section starts -->
+    <header class="header_section">
+      <div class="container">
+        <div class="header_nav">
+          <div class="main_nav">
+            <div class="bottom_nav">
+              <nav class="navbar navbar-expand-lg custom_nav-container">
+                <a class="navbar-brand" href="/index">
+                  <h1 id="head1">Twitter Spam Detection</h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+                  aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                  <div class="ml-auto d-flex flex-column flex-lg-row align-items-center">
+                    <ul class="navbar-nav">
+                      <li class="nav-item active">
+                        <a class="nav-link" href="index">Home</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link" href="about">About us</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link" href="member">Members</a>
+                      </li>
+					  <li class="nav-item">
+                        <a class="nav-link" href="registration">Register</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link" href="login">Login</a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Header section ends -->
+<br/>
+<br/>
+<br/>
+    <!-- Slider section -->
+    <section style="height: 400px;" class="slider_section position-relative">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-md-8 mx-auto text-center">
+            <h2 style=" background-color: aqua; border: solid black 2px; border-radius: 20px;">Real-Time Twitter Spam Detection using ML models</h2>
+            <p style="box-shadow: 2px 2px 4px black; font-weight: 1000; background-color: rgba(249, 249, 249, 0.388);">This project utilizes natural language processing and machine learning algorithms to identify and filter spam content from Twitter. Enhance your understanding of AI by exploring real-world datasets and models used in the detection of spam.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End slider section -->
+  </div>
+
+
+  
+
+  <!-- Footer section -->
+  
+  <!-- End Footer section -->
+  
+  <!-- JS files -->
+  <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+  <!-- <script src="{% static 'js/script.js' %}"></script> -->
+
+</body>
+
+</html>

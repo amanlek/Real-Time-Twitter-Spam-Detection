@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Tweet</title>
+</head>
+<body>
+    <h1>Check Tweet for Spam</h1>
+    <form method="POST">
+        {% csrf_token %}
+        <textarea name="tweet" required></textarea><br>
+        <label for="split_ratio">Select Training/Testing Ratio:</label>
+        <select name="split_ratio" id="split_ratio">
+            <option value="50-50">50-50</option>
+            <option value="45-55">45-55</option>
+            <option value="30-70">30-70</option>
+            <option value="25-75">25-75</option>
+        </select>
+        <button type="submit">Check</button>
+    </form>
+</body>
+</html>
+_________________send_tweet.html
+
+=======================================================================================================================================================================
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tweet Results</title>
+</head>
+<body>
+    <h1>Results for Tweet: "{{ tweet }}"</h1>
+    <table>
+        <tr>
+            <th>Algorithm</th>
+            <th>Accuracy</th>
+            <th>Prediction</th>
+        </tr>
+        {% for result in results %}
+        <tr>
+            <td>{{ result.algorithm }}</td>
+            <td>{{ result.accuracy|floatformat:2 }}</td>
+            <td>{{ result.tweet }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <img src="{{ graph_path }}" alt="Accuracy Graph">
+</body>
+</html>
+______________________tweet_results.html
+
+
+=======================================================================================================================================================================
+
+
+
+from django.shortcuts import render
+import pymysql
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+from sklearn.feature_extraction.text import TfidfVectorizer
+import matplotlib.pyplot as plt
+from django.conf import settings
+
+
+# Database Connectivity
+mydb = pymysql.connect(host="localhost", user="root", password="root", database="twitter_spam_detection")
+
+# Load dataset and prepare models
+def load_models():
+    df = pd.read_csv('D:/TwitterSpam/Code/Final Code (1)/Final Code/Recommendationsystem/dataset/archive (8)/spam.csv', encoding='latin-1')
+    df = df[['v1', 'v2']]
+    df.columns = ['label', 'message']
+    df['label'] = df['label'].map({'ham': 0, 'spam': 1})
+
+    # Feature Extraction
+    vectorizer = TfidfVectorizer(stop_words='english', max_features=5000)
+    X = vectorizer.fit_transform(df['message'])
+    y = df['label']
+
+    return vectorizer, X, y
+
+# Load models at startup
+vectorizer, X, y = load_models()
+
+# Initialize models
+models = {
+    'Random Forest': RandomForestClassifier(n_estimators=100, random_state=42),
+    'Logistic Regression': LogisticRegression(),
+    'Naive Bayes': MultinomialNB(),
+    'Gradient Boosting': GradientBoostingClassifier(n_estimators=100, random_state=42)
+}
+
+def generate_and_save_graph(ratio, accuracies, save_path):
+    models = list(accuracies.keys())
+    scores = [acc[1] for acc in accuracies.values()]
+
+    # Create a bar graph
+    plt.figure(figsize=(10, 6))
+    plt.bar(models, scores, color='skyblue')
+    plt.ylabel('Accuracy (%)')
+    plt.title(f'Model Accuracies for {ratio} Split')
+    plt.ylim(0, 1)
+    for i, v in enumerate(scores):
+        plt.text(i, v + 0.01, f"{v:.2f}", ha='center', va='bottom')
+
+    # Save the graph
+    plt.savefig(save_path)
+    plt.close()
+
+import os
+def send_tweet(request):
+    if request.method == 'POST':
+        tweet = request.POST.get('tweet')
+        split_ratio = request.POST.get('split_ratio')
+
+        # Define training/testing splits
+        ratios = {
+            '50-50': (0.5, 0.5),
+            '25-75': (0.25, 0.75),
+            '45-55': (0.45, 0.55),
+            '30-70': (0.3, 0.7),
+        }
+
+        if split_ratio in ratios:
+            train_size, test_size = ratios[split_ratio]
+            X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, train_size=train_size, random_state=42)
+
+            # Initialize models and calculate accuracies
+            accuracies = {}
+            for name, model in models.items():
+                model.fit(X_train, y_train)
+                y_pred = model.predict(X_test)
+                accuracy = accuracy_score(y_test, y_pred)
+                accuracies[name] = (model, accuracy)
+
+            # Generate and save graph
+            graph_filename = f"{split_ratio}.png"
+            graph_path = os.path.join(settings.MEDIA_ROOT, graph_filename)
+            generate_and_save_graph(split_ratio, accuracies, graph_path)
+
+            # Prepare results for rendering
+            results = []
+            for algorithm, (model, accuracy) in accuracies.items():
+                tweet_vectorized = vectorizer.transform([tweet])
+                prediction = model.predict(tweet_vectorized)
+                tweet_type = 'spam' if prediction[0] == 1 else 'non-spam'
+                results.append({
+                    'algorithm': algorithm,
+                    'accuracy': accuracy,
+                    'tweet': tweet_type,
+                })
+
+            return render(request, 'tweet_results.html', {
+                'results': results,
+                'tweet': tweet,
+                'graph_path': f"{settings.MEDIA_URL}{graph_filename}"
+            })
+
+    return render(request, 'send_tweet.html')
+
+def tweet_results(request):
+    return render(request, "tweet_results.html")
+
+# Additional views (signup, signin, etc.) remain unchanged
+
+________________________________________________________________________________index.html
+
+
+=======================================================================================================================================================================
+
+
+from django.contrib import admin
+from django.urls import path
+from . import index
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns = [
+    path('send_tweet', index.send_tweet, name='send_tweet'),
+    path('tweet_results', index.tweet_results, name='tweet_results'),
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT) + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+ 
+
+
+________________________________________________________________________url.py
+
+
+=======================================================================================================================================================================
+
+###################################################################################################################################################################
+###################################################################################################################################################################
+###################################################################################################################################################################
+###################################################################################################################################################################
+###################################################################################################################################################################
+###################################################################################################################################################################
+
+
+
+from django.shortcuts import render
+import pymysql
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+from sklearn.feature_extraction.text import TfidfVectorizer
+import matplotlib.pyplot as plt
+from django.conf import settings
+
+
+# Database Connectivity
+mydb = pymysql.connect(host="localhost", user="root", password="root", database="twitter_spam_detection")
+
+# Load dataset and prepare models
+def load_models():
+    df = pd.read_csv('D:/TwitterSpam/Code/Final Code (1)/Final Code/Recommendationsystem/dataset/archive (8)/spam.csv', encoding='latin-1')
+    df = df[['v1', 'v2']]
+    df.columns = ['label', 'message']
+    df['label'] = df['label'].map({'ham': 0, 'spam': 1})
+
+    # Feature Extraction
+    vectorizer = TfidfVectorizer(stop_words='english', max_features=5000)
+    X = vectorizer.fit_transform(df['message'])
+    y = df['label']
+
+    return vectorizer, X, y
+
+# Load models at startup
+vectorizer, X, y = load_models()
+
+# Initialize models
+models = {
+    'Random Forest': RandomForestClassifier(n_estimators=100, random_state=42),
+    'Logistic Regression': LogisticRegression(),
+    'Naive Bayes': MultinomialNB(),
+    'Gradient Boosting': GradientBoostingClassifier(n_estimators=100, random_state=42)
+}
+
+def generate_and_save_graph(ratio, accuracies, save_path):
+    models = list(accuracies.keys())
+    scores = [acc[1] for acc in accuracies.values()]
+
+    # Create a bar graph
+    plt.figure(figsize=(10, 6))
+    plt.bar(models, scores, color='skyblue')
+    plt.ylabel('Accuracy (%)')
+    plt.title(f'Model Accuracies for {ratio} Split')
+    plt.ylim(0, 1)
+    for i, v in enumerate(scores):
+        plt.text(i, v + 0.01, f"{v:.2f}", ha='center', va='bottom')
+
+    # Save the graph
+    plt.savefig(save_path)
+    plt.close()
+
+import os
+def send_tweet(request):
+    if request.method == 'POST':
+        tweet = request.POST.get('tweet')
+        split_ratio = request.POST.get('split_ratio')
+        all_ratios = request.POST.get('all_ratios')  # Check if the button for all ratios was clicked
+
+        # Define training/testing splits
+        ratios = {
+            '50-50': (0.5, 0.5),
+            '25-75': (0.25, 0.75),
+            '45-55': (0.45, 0.55),
+            '30-70': (0.3, 0.7),
+        }
+
+        results = []
+        graphs = []  # To store graph paths
+
+        if all_ratios:  # If the "Check All Ratios" button was clicked
+            for ratio in ratios.keys():
+                train_size, test_size = ratios[ratio]
+                X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, train_size=train_size, random_state=42)
+
+                # Initialize models and calculate accuracies
+                accuracies = {}
+                for name, model in models.items():
+                    model.fit(X_train, y_train)
+                    y_pred = model.predict(X_test)
+                    accuracy = accuracy_score(y_test, y_pred)
+                    accuracies[name] = (model, accuracy)
+
+                # Generate and save graph
+                graph_filename = f"{ratio}.png"
+                graph_path = os.path.join(settings.MEDIA_ROOT, graph_filename)
+                generate_and_save_graph(ratio, accuracies, graph_path)
+                graphs.append(f"{settings.MEDIA_URL}{graph_filename}")  # Store graph paths
+
+                # Prepare results for each ratio
+                for algorithm, (model, accuracy) in accuracies.items():
+                    tweet_vectorized = vectorizer.transform([tweet])
+                    prediction = model.predict(tweet_vectorized)
+                    tweet_type = 'spam' if prediction[0] == 1 else 'non-spam'
+                    results.append({
+                        'algorithm': algorithm,
+                        'accuracy': accuracy,
+                        'tweet': tweet_type,
+                        'ratio': ratio
+                    })
+
+            return render(request, 'tweet_results.html', {
+                'results': results,
+                'tweet': tweet,
+                'graphs': graphs
+            })
+
+        # If a specific ratio is selected
+        if split_ratio in ratios:
+            train_size, test_size = ratios[split_ratio]
+            X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, train_size=train_size, random_state=42)
+
+            # Initialize models and calculate accuracies
+            accuracies = {}
+            for name, model in models.items():
+                model.fit(X_train, y_train)
+                y_pred = model.predict(X_test)
+                accuracy = accuracy_score(y_test, y_pred)
+                accuracies[name] = (model, accuracy)
+
+            # Generate and save graph
+            graph_filename = f"{split_ratio}.png"
+            graph_path = os.path.join(settings.MEDIA_ROOT, graph_filename)
+            generate_and_save_graph(split_ratio, accuracies, graph_path)
+
+            # Prepare results for rendering
+            for algorithm, (model, accuracy) in accuracies.items():
+                tweet_vectorized = vectorizer.transform([tweet])
+                prediction = model.predict(tweet_vectorized)
+                tweet_type = 'spam' if prediction[0] == 1 else 'non-spam'
+                results.append({
+                    'algorithm': algorithm,
+                    'accuracy': accuracy,
+                    'tweet': tweet_type,
+                })
+
+            return render(request, 'tweet_results.html', {
+                'results': results,
+                'tweet': tweet,
+                'graphs': [f"{settings.MEDIA_URL}{graph_filename}"]
+            })
+
+    return render(request, 'send_tweet.html')
+
+def tweet_results(request):
+    return render(request, "tweet_results.html")
+
+# Additional views (signup, signin, etc.) remain unchanged
+
+
+_________________index.py
+
+======================================================================================================================================================================
+
+
+from django.contrib import admin
+from django.urls import path
+from . import index
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns = [
+    path('send_tweet', index.send_tweet, name='send_tweet'),
+    path('tweet_results', index.tweet_results, name='tweet_results'),
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT) + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+__________url.html
+
+======================================================================================================================================================================
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Tweet</title>
+</head>
+<body>
+    <h1>Check Tweet for Spam</h1>
+    <form method="POST">
+        {% csrf_token %}
+        <textarea name="tweet" required></textarea><br>
+        <label for="split_ratio">Select Training/Testing Ratio:</label>
+        <select name="split_ratio" id="split_ratio">
+            <option value="50-50">50-50</option>
+            <option value="45-55">45-55</option>
+            <option value="30-70">30-70</option>
+            <option value="25-75">25-75</option>
+        </select>
+        <button type="submit">Check</button>
+        <button type="submit" name="all_ratios" value="true">Check All Ratios</button>
+    </form>
+</body>
+</html>
+
+
+
+________send_tweet.html
+
+
+
+
+
+
+======================================================================================================================================================================
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tweet Results</title>
+    <style>
+        .graph-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px; /* Space between graphs */
+        }
+        .graph {
+            flex: 1 1 45%; /* Adjust width for 2 graphs per line */
+            max-width: 500px; /* Max width for individual graphs */
+        }
+    </style>
+</head>
+<body>
+    <h1>Results for Tweet: "{{ tweet }}"</h1>
+    <table>
+        <tr>
+            <th>Algorithm</th>
+            <th>Accuracy</th>
+            <th>Prediction</th>
+        </tr>
+        {% for result in results %}
+        <tr>
+            <td>{{ result.algorithm }}</td>
+            <td>{{ result.accuracy|floatformat:2 }}</td>
+            <td>{{ result.tweet }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Accuracy Graphs</h2>
+    <div class="graph-container">
+        {% for graph in graphs %}
+            <div class="graph">
+                <img src="{{ graph }}" alt="Accuracy Graph" style="width: 100%; height: auto;">
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
+
+
+__________tweet_results.html
+
+
+
+======================================================================================================================================================================
